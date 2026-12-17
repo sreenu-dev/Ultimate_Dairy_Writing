@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Start Dairy UI (LAN)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm start -- --host 0.0.0.0",
+      "cwd": "${workspaceFolder}\\Dairy-UI"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+<main class="books-page">
+  <header class="page-heading">
+    <div>
+      <div class="eyebrow">Your library</div>
+      <h1>Books</h1>
+      <p>Collect your writing by book.</p>
+    </div>
+  </header>
+
+  <section class="create-panel" aria-labelledby="create-heading">
+    <div>
+      <h2 id="create-heading">New book</h2>
+      <p>Start a fresh collection.</p>
+    </div>
+    <form (ngSubmit)="createBook()" class="create-form">
+      <label for="new-book-title">Title
+        <input
+          id="new-book-title"
+          name="newTitle"
+          [(ngModel)]="newTitle"
+          maxlength="255"
+          placeholder="Book title"
+          required
+        />
+      </label>
+      <label for="new-book-type">Book type
+        <select id="new-book-type" name="newBookType" [(ngModel)]="newBookType">
+          <option value="standard">Standard</option>
+          <option value="diary">Dairy</option>
+        </select>
+      </label>
+      <label *ngIf="newBookType === 'diary'" for="diary-year">Year
+        <input
+          id="diary-year"
+          name="newDiaryYear"
+          [(ngModel)]="newDiaryYear"
+          type="number"
+          min="1"
+          max="9998"
+          required
+        />
+      </label>
+      <button type="submit" [disabled]="saving || !newTitle.trim()">Create book</button>
+    </form>
+  </section>
+
+  <div class="library-toolbar">
+    <div class="count">{{ filteredBooks.length }} {{ filteredBooks.length === 1 ? 'book' : 'books' }}</div>
+    <label class="search">
+      <span class="sr-only">Search books</span>
+      <input [(ngModel)]="searchTerm" name="searchTerm" type="search" placeholder="Search books" />
+    </label>
+  </div>
+
+  <p class="status error" *ngIf="error" role="alert">{{ error }}</p>
+  <p class="status" *ngIf="loading">Loading your books…</p>
+
+  <section class="book-grid" *ngIf="!loading">
+    <article class="book-card" *ngFor="let book of filteredBooks">
+      <div class="book-cover" aria-hidden="true">
+        <span>{{ book.title.charAt(0) || 'B' }}</span>
+      </div>
+
+      <div class="book-details" *ngIf="editingId !== book.book_id">
+        <h2>{{ book.title }}</h2>
+        <p *ngIf="book.book_type === 'diary'">Dairy · {{ book.diary_year }}</p>
+        <p *ngIf="book.book_type !== 'diary'">Standard book</p>
+        <p>Updated {{ formatDate(book.updated_at) }}</p>
+        <div class="card-actions">
+          <a [routerLink]="['/paper']" [queryParams]="{ book: book.book_id }" class="open-link">Open</a>
+          <button type="button" (click)="beginEdit(book)">Rename</button>
+          <button type="button" class="delete" (click)="deleteBook(book)" [disabled]="saving">Delete</button>
+        </div>
+      </div>
+
+      <form class="edit-form" *ngIf="editingId === book.book_id" (ngSubmit)="saveEdit(book)">
+        <label [for]="'edit-' + book.book_id">Book title</label>
+        <input
+          [id]="'edit-' + book.book_id"
+          name="editTitle"
+          [(ngModel)]="editTitle"
+          maxlength="255"
+          required
+        />
+        <div class="card-actions">
+          <button type="submit" [disabled]="saving || !editTitle.trim()">Save</button>
+          <button type="button" (click)="cancelEdit()">Cancel</button>
+        </div>
+      </form>
+    </article>
+
+    <div class="empty" *ngIf="filteredBooks.length === 0">
+      <h2>{{ searchTerm ? 'No matching books' : 'No books yet' }}</h2>
+      <p>{{ searchTerm ? 'Try another search.' : 'Create your first book above.' }}</p>
+    </div>
+  </section>
+</main>

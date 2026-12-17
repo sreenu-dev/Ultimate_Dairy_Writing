@@ -1,0 +1,22 @@
+
+<header class="app-header">
+  <nav class="app-nav" aria-label="Main navigation">
+    <a class="brand" routerLink="/landing" aria-label="Dairy home">
+      <span class="brand-mark">DS</span>
+      <span>Dairy</span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" routerLink="/books">Books</a>
+      <a class="nav-link" routerLink="/paper">Open canvas</a>
+    </div>
+  </nav>
+</header>
+
+<div class="app-content">
+  <router-outlet />
+</div>
+
+<footer class="app-footer">
+  <span>Dairy</span>
+  <small>A quiet place for thoughts worth keeping.</small>
+</footer>

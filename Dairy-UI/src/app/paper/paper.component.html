@@ -1,0 +1,126 @@
+<section class="paper-page">
+  <header class="page-heading">
+    <div>
+      <div class="eyebrow">Your diary canvas</div>
+      <h1>Write in the moment.</h1>
+    </div>
+    <div class="actions">
+      <button class="action-button" type="button" (click)="addText()">Add text</button>
+      <button class="action-button clear" type="button" (click)="clearCanvas()">Clear</button>
+    </div>
+  </header>
+
+  <section class="dairy-details" *ngIf="isDairy" aria-labelledby="dairy-details-heading">
+    <div class="dairy-heading">
+      <div>
+        <div class="eyebrow">Dairy page</div>
+        <h2 id="dairy-details-heading">{{ dairyDate }}</h2>
+        <p>{{ dairyDay }}</p>
+      </div>
+      <div class="day-actions">
+        <button type="button" (click)="moveDairyPage(-1)">Previous day</button>
+        <button type="button" (click)="moveDairyPage(1)">Next day</button>
+      </div>
+    </div>
+
+    <div class="dairy-fields">
+      <label>Date
+        <input
+          type="date"
+          [ngModel]="dairyDate"
+          name="dairyDate"
+          [min]="diaryYearMin"
+          [max]="diaryYearMax"
+          (ngModelChange)="selectDairyDate($event)"
+          [attr.aria-label]="'Choose a date in ' + (diaryYear || 'the dairy year')"
+        />
+      </label>
+      <label>Day
+        <input [value]="dairyDay" readonly />
+      </label>
+      <label>Weather
+        <input [(ngModel)]="weather" name="weather" placeholder="Sunny, rainy…" />
+      </label>
+      <label>Mood
+        <input [(ngModel)]="mood" name="mood" placeholder="Happy, calm…" />
+      </label>
+      <label class="notes-field">Notes
+        <textarea [(ngModel)]="notes" name="notes" rows="5" placeholder="Write about today…"></textarea>
+      </label>
+    </div>
+    <div class="dairy-save-row">
+      <button type="button" (click)="saveDairyDetails()" [disabled]="dairySaving">
+        {{ dairySaving ? 'Saving…' : 'Save dairy page' }}
+      </button>
+      <span class="dairy-error" *ngIf="dairyError" role="alert">{{ dairyError }}</span>
+    </div>
+  </section>
+
+  <div class="toolbar" aria-label="Drawing tools">
+    <div class="tool-group" role="group" aria-label="Drawing mode">
+      <button
+        type="button"
+        [class.active]="activeTool === 'pen'"
+        [attr.aria-pressed]="activeTool === 'pen'"
+        (click)="selectTool('pen')"
+      >
+        Pen
+      </button>
+      <button
+        type="button"
+        [class.active]="activeTool === 'eraser'"
+        [attr.aria-pressed]="activeTool === 'eraser'"
+        (click)="selectTool('eraser')"
+      >
+        Eraser
+      </button>
+    </div>
+
+    <div class="control size-control">
+      <span class="control-label">Size</span>
+      <div class="range-row">
+        <input
+          type="range"
+          min="1"
+          max="40"
+          [value]="penSize"
+          (input)="setPenSize($event)"
+          aria-label="Pen size"
+        />
+        <output>{{ penSize }}px</output>
+      </div>
+    </div>
+
+    <label class="control color-control">
+      <span class="control-label">Color</span>
+      <input
+        type="color"
+        [value]="penColor"
+        (input)="setPenColor($event)"
+        [disabled]="activeTool === 'eraser'"
+        aria-label="Pen color"
+      />
+    </label>
+  </div>
+
+  <div class="canvas-frame">
+    <div
+      #canvasContainer
+      class="canvas-container"
+      (pointerenter)="updateHoverPreview($event)"
+      (pointermove)="updateHoverPreview($event)"
+      (pointerleave)="hideHoverPreview()"
+    >
+      <div
+        class="hover-preview"
+        [class.visible]="hoverPreviewVisible"
+        [class.eraser-preview]="activeTool === 'eraser'"
+        [style.width.px]="penSize"
+        [style.height.px]="penSize"
+        [style.left.px]="hoverX"
+        [style.top.px]="hoverY"
+        [style.borderColor]="activeTool === 'eraser' ? '#20231f' : penColor"
+      ></div>
+    </div>
+  </div>
+</section>

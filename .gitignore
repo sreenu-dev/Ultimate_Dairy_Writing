@@ -1,0 +1,25 @@
+
+# Python
+**/__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+
+# Django local data
+API/db.sqlite3
+*.sqlite3-journal
+
+# Angular build and dependency output
+Dairy-UI/node_modules/
+Dairy-UI/dist/
+Dairy-UI/.angular/
+
+# Logs and OS/editor files
+*.log
+.DS_Store
+Thumbs.db
